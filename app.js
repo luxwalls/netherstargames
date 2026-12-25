@@ -1,9 +1,12 @@
 const $ = (id) => document.getElementById(id);
 
-// When the site is served from GitHub Pages, API calls go to the hosted Worker backend.
-const API_BASE = /\.github\.io$/i.test(location.hostname)
-  ? 'https://epic-library-viewer-9vboj0-preview.freebuff.site'
-  : '';
+// When the page is not served by the Worker itself (GitHub Pages or a custom domain),
+// API calls go to the hosted Worker backend.
+const WORKER_ORIGIN = 'https://epic-library-viewer-9vboj0-preview.freebuff.site';
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
+const API_BASE = (location.hostname.endsWith('.freebuff.site') || LOCAL_HOSTS.has(location.hostname))
+  ? ''
+  : WORKER_ORIGIN;
 
 const PLATFORMS = {
   epic: { name: 'Epic Games', short: 'EPIC', letter: 'E', preferStore: '25' },
