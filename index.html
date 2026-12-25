@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>NetherStar Games — Your libraries, prices and freebies</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000000'/%3E%3Cpath d='M16 4c.8 5.8 5.9 10.9 11.7 11.7C21.9 16.5 16.8 21.6 16 27.4 15.2 21.6 10.1 16.5 4.3 15.7 10.1 14.9 15.2 9.8 16 4Z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="bg-aurora" aria-hidden="true">
+  <div class="stars" id="stars"></div>
+  <div class="vignette"></div>
+</div>
+
+<header class="topbar">
+  <button class="brand" id="brand-link" type="button" aria-label="NetherStar Games home">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+        <defs>
+          <linearGradient id="starGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="0.55" stop-color="#c9c9c9"/>
+            <stop offset="1" stop-color="#6e6e6e"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 1.5c1 7.2 7.3 13.5 14.5 14.5C23.3 17 17 23.3 16 30.5 15 23.3 8.7 17 1.5 16 8.7 15 15 8.7 16 1.5Z" fill="url(#starGrad)"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <span class="brand-name shine">NetherStar</span>
+      <span class="brand-sub">Games</span>
+    </span>
+  </button>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" id="tab-library" data-view="library" role="tab" type="button">Library</button>
+    <button class="tab" id="tab-freebies" data-view="freebies" role="tab" type="button">Freebies <span class="tab-dot" aria-hidden="true"></span></button>
+  </nav>
+
+  <div class="top-actions">
+    <button id="sound-btn" class="icon-btn" type="button" title="Sound on or off" aria-label="Sound on or off" aria-pressed="true">
+      <svg class="ico-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="ico-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 5 6"/><path d="m22 9-5 6"/></svg>
+    </button>
+    <div id="account-bar" class="account-bar" hidden>
+      <span id="account-name" class="account-name"></span>
+      <button id="logout-btn" class="btn btn-small btn-ghost" type="button">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="login-view">
+    <div class="hero">
+      <p class="eyebrow">NETHERSTAR GAMES</p>
+      <h1 class="hero-title">Every store.<br><span class="shine">One epic vault.</span></h1>
+      <p class="lead">Connect Epic Games, Steam, and GOG. See your whole library with OG prices and live deals — and catch every freebie before it ends. Works on phone and computer.</p>
+      <div class="hero-badges">
+        <span class="hero-badge">Epic Games</span>
+        <span class="hero-badge">Steam</span>
+        <span class="hero-badge">GOG</span>
+        <span class="hero-badge hero-badge-gold">Freebies tracker</span>
+      </div>
+    </div>
+
+    <div class="connect-grid">
+      <aside class="provider-list" role="tablist" aria-label="Choose a store">
+        <button class="provider active" data-provider="epic" role="tab" type="button">
+          <span class="prov-icon prov-epic" aria-hidden="true">E</span>
+          <span class="prov-text"><span class="prov-name">Epic Games</span><span class="prov-state" id="state-epic">Not connected</span></span>
+          <span class="prov-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="provider" data-provider="steam" role="tab" type="button">
+          <span class="prov-icon prov-steam" aria-hidden="true">S</span>
+          <span class="prov-text"><span class="prov-name">Steam</span><span class="prov-state" id="state-steam">Not connected</span></span>
+          <span class="prov-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="provider" data-provider="gog" role="tab" type="button">
+          <span class="prov-icon prov-gog" aria-hidden="true">G</span>
+          <span class="prov-text"><span class="prov-name">GOG</span><span class="prov-state" id="state-gog">Not connected</span></span>
+          <span class="prov-arrow" aria-hidden="true">›</span>
+        </button>
+        <div class="provider-note">
+          <span class="note-dot" aria-hidden="true"></span>
+          Sign-in happens on each store's own website. This tool never asks for your password.
+        </div>
+      </aside>
+
+      <div class="connect-panel glass">
+        <div id="panel-epic" class="provider-panel">
+          <div class="panel-head">
+            <span class="prov-icon prov-epic" aria-hidden="true">E</span>
+            <div>
+              <h2 class="panel-title">Connect Epic Games</h2>
+              <p class="panel-sub">Uses Epic's official login page and a one-time code.</p>
+            </div>
+          </div>
+          <ol class="steps">
+            <li><strong>Open Epic login.</strong> Sign in on Epic's page. New accounts may need email verification there.</li>
+            <li><strong>Copy the page text.</strong> Epic sends you to a page with a short JSON block. Select all, then copy.</li>
+            <li><strong>Paste it below</strong> and tap Load my library.</li>
+          </ol>
+          <p><a id="epic-login-link" class="btn btn-primary btn-wide" href="#" target="_blank" rel="noopener noreferrer" data-sfx="open">Open Epic login</a></p>
+          <label class="label" for="epic-code-input">Pasted code or JSON from Epic</label>
+          <textarea id="epic-code-input" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"warning":"...","redirectUrl":"...","authorizationCode":"..."}'></textarea>
+          <p><button id="epic-login-btn" class="btn btn-primary btn-wide" type="button">Load my library</button></p>
+          <p id="epic-error" class="error" role="alert" hidden></p>
+        </div>
+
+        <form id="panel-steam" class="provider-panel" hidden novalidate>
+          <div class="panel-head">
+            <span class="prov-icon prov-steam" aria-hidden="true">S</span>
+            <div>
+              <h2 class="panel-title">Connect Steam</h2>
+              <p class="panel-sub">Uses your own free Steam Web API key. Your profile must be public.</p>
+            </div>
+          </div>
+          <ol class="steps">
+            <li><strong>Get a Steam API key.</strong> Open the Steam page below and create a key (any site name works).</li>
+            <li><strong>Set your profile to public.</strong> In Steam: Edit Profile → Privacy Settings → Game details → Public.</li>
+            <li><strong>Paste your key and Steam ID</strong> below. Your profile link or custom URL name also works.</li>
+          </ol>
+          <p><a class="btn btn-wide" href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener noreferrer" data-sfx="open">Open Steam API key page</a></p>
+          <label class="label" for="steam-key-input">Steam Web API key</label>
+          <input id="steam-key-input" class="text-input" type="password" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="32 letters and numbers">
+          <label class="label" for="steam-id-input">Steam ID, profile link, or custom URL name</label>
+          <input id="steam-id-input" class="text-input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="76561197960435530 or steamcommunity.com/id/yourname">
+          <p><button id="steam-login-btn" class="btn btn-primary btn-wide" type="button">Load my library</button></p>
+          <p id="steam-error" class="error" role="alert" hidden></p>
+        </form>
+
+        <div id="panel-gog" class="provider-panel" hidden>
+          <div class="panel-head">
+            <span class="prov-icon prov-gog" aria-hidden="true">G</span>
+            <div>
+              <h2 class="panel-title">Connect GOG</h2>
+              <p class="panel-sub">Uses GOG's official login page and a one-time code.</p>
+            </div>
+          </div>
+          <ol class="steps">
+            <li><strong>Open GOG login.</strong> Sign in on GOG's page.</li>
+            <li><strong>Copy the full link.</strong> After login your browser goes to a page at embed.gog.com. Copy the whole address bar link. It holds a <code>code=</code> part.</li>
+            <li><strong>Paste it below</strong> and tap Load my library.</li>
+          </ol>
+          <p><a id="gog-login-link" class="btn btn-primary btn-wide" href="#" target="_blank" rel="noopener noreferrer" data-sfx="open">Open GOG login</a></p>
+          <label class="label" for="gog-code-input">Pasted link or code from GOG</label>
+          <textarea id="gog-code-input" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="https://embed.gog.com/on_login_success?origin=client&code=..."></textarea>
+          <p><button id="gog-login-btn" class="btn btn-primary btn-wide" type="button">Load my library</button></p>
+          <p id="gog-error" class="error" role="alert" hidden></p>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint">Privacy: you type passwords only on each store's own website. Logins and tokens stay in this browser tab's memory. They are not saved, and this site does not keep them. Reloading or closing the tab signs you out.</p>
+  </section>
+
+  <section id="library-view" hidden>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">YOUR COLLECTION</p>
+        <h2 class="title shine">The Vault</h2>
+      </div>
+      <button id="add-platform-btn" class="btn btn-ghost btn-small" type="button">＋ Connect more</button>
+    </div>
+
+    <div id="connections" class="connections"></div>
+    <div class="stat-grid" id="stats"></div>
+
+    <div class="panel glass">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search by title or developer" autocomplete="off">
+        </div>
+        <select id="sort" aria-label="Sort">
+          <option value="title">Sort: Title A–Z</option>
+          <option value="original-desc">Sort: OG price, high to low</option>
+          <option value="discount-desc">Sort: Biggest discount</option>
+          <option value="current-asc">Sort: Current price, low to high</option>
+          <option value="release-desc">Sort: Newest release</option>
+        </select>
+      </div>
+      <div class="chip-row" id="platform-chips" aria-label="Filter by store"></div>
+      <div class="chip-row" id="type-chips" aria-label="Filter by type"></div>
+      <div class="progress" id="progress" hidden><div class="progress-bar" id="progress-bar"></div></div>
+      <p id="price-status" class="status" role="status"></p>
+      <div id="grid" class="grid"></div>
+      <p id="empty" class="empty" hidden>No items match your search or filter.</p>
+    </div>
+
+    <p class="footnote">Prices are in US dollars and come from CheapShark, a public price tracker. The "OG price" is the normal retail price. Each card shows its own store's price when CheapShark tracks it, otherwise the lowest tracked store price. Some titles may not have a price match.</p>
+  </section>
+
+  <section id="freebies-view" hidden>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">LIVE GIVEAWAYS</p>
+        <h2 class="title shine">Freebies Vault</h2>
+      </div>
+      <button id="freebies-refresh" class="btn btn-ghost btn-small" type="button">Refresh</button>
+    </div>
+
+    <div class="stat-grid" id="freebie-stats"></div>
+
+    <div class="panel glass">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="freebie-search" type="search" placeholder="Search freebies" autocomplete="off">
+        </div>
+        <select id="freebie-sort" aria-label="Sort freebies">
+          <option value="ending">Sort: Ending soon</option>
+          <option value="newest">Sort: Newest</option>
+          <option value="worth">Sort: Highest worth</option>
+        </select>
+      </div>
+      <div class="chip-row" id="freebie-platform-chips" aria-label="Filter by store"></div>
+      <div class="chip-row" id="freebie-type-chips" aria-label="Filter by type"></div>
+      <p id="freebie-status" class="status" role="status"></p>
+      <div id="freebie-grid" class="grid"></div>
+      <p id="freebie-empty" class="empty" hidden>No freebies match your search or filter.</p>
+    </div>
+
+    <p class="footnote">Freebie data comes from <a href="https://www.gamerpower.com" target="_blank" rel="noopener noreferrer">GamerPower</a>. Offers and end times can change on the store's side. Always check the store page before you claim. Prices and worth are in US dollars.</p>
+  </section>
+</main>
+
+<div id="toasts" class="toast-wrap" aria-live="polite"></div>
+
+<script src="./prices.js"></script>
+<script src="./freebies.js"></script>
+<script src="./sfx.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
