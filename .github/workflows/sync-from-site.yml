@@ -1,0 +1,49 @@
+name: sync-from-site
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-from-site.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch files from the live site
+        run: |
+          set -e
+          BASE="https://epic-library-viewer-9vboj0.freebuff.site"
+          mkdir -p bot
+          curl -fsSL "$BASE/deals.js" -o deals.js
+          curl -fsSL "$BASE/freebies.js" -o freebies.js
+          curl -fsSL "$BASE/sw.js" -o sw.js
+          curl -fsSL "$BASE/__sync/update.mjs" -o bot/update.mjs
+      - name: Commit code
+        run: |
+          git config user.name "netherstar-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deals.js freebies.js sw.js bot/update.mjs
+          if git diff --cached --quiet; then
+            echo "No code changes."
+          else
+            git commit -m "Update site code and add the update bot"
+            git push
+          fi
+      - name: Run the bot once to seed data
+        run: node bot/update.mjs
+      - name: Commit data
+        run: |
+          git config user.name "netherstar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "Update live deals and freebies"
+            git push
+          fi
