@@ -11,8 +11,8 @@
     entering: false,
     sig: '',
     storeFilter: 'all',
-    minDiscount: 90,
-    maxPrice: 8,
+    minDiscount: 75,
+    maxPrice: 20,
     sort: 'discount-desc',
   };
   const dealCards = new Map();
@@ -53,7 +53,7 @@
     dealState.loading = true;
     $('deals-refresh').disabled = true;
     if (!silent) {
-      $('deal-status').textContent = 'Scanning Steam, GOG and Epic for 90%+ GOAT deals...';
+      $('deal-status').textContent = 'Scanning Steam, GOG and Epic for 75%+ GOAT deals...';
       renderDeals();
     }
     try {
@@ -63,8 +63,8 @@
       dealState.entering = true;
       const fresh = window.NSAlerts ? NSAlerts.checkDeals(list) : [];
       $('deal-status').textContent = list.length
-        ? `Found ${list.length} GOAT deals at 90%+ off and under $8. Updated ${new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}.`
-        : 'No GOAT deals at 90%+ off and under $8 right now. Tap Refresh to check again.';
+        ? `Found ${list.length} GOAT deals at 75%+ off and under $20. Updated ${new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}.`
+        : 'No GOAT deals at 75%+ off and under $20 right now. Tap Refresh to check again.';
       if (fresh.length > 0 && !silent) toast(`New GOAT deal: ${fresh[0].title} — ${fresh[0].savingsPct}% off`, 'ok');
       if (!silent) playSfx(list.length ? 'success' : 'click');
       renderDeals();
@@ -111,7 +111,7 @@
       if (opts.sub) card.appendChild(el('span', 'stat-sub', opts.sub));
       box.appendChild(card);
     };
-    add('GOAT deals live', list.length, { tone: 'gold', sub: list.length ? '90%+ off · under $8' : 'Nothing right now' });
+    add('GOAT deals live', list.length, { tone: 'gold', sub: list.length ? '75%+ off · under $20' : 'Nothing right now' });
     add('Biggest discount', best, { percent: true, tone: 'gold', sub: 'Best sale right now' });
     add('Lowest price', low, { money: true, tone: 'green', sub: 'Cheapest GOAT deal' });
     add('GOAT games watched', GOAT_GAMES.length, { sub: 'Hand-picked great titles' });
@@ -136,7 +136,7 @@
     });
 
     const base2 = dealFiltered(2);
-    buildChips($('deal-discount-chips'), [90, 93, 95].map((value) => ({
+    buildChips($('deal-discount-chips'), [75, 85, 90, 93, 95].map((value) => ({
       value,
       label: `${value}%+ off`,
       count: base2.filter((d) => d.savingsPct >= value).length,
@@ -146,7 +146,7 @@
     });
 
     const base3 = dealFiltered(3);
-    buildChips($('deal-price-chips'), [8, 7, 5].map((value) => ({
+    buildChips($('deal-price-chips'), [5, 8, 15, 20].map((value) => ({
       value,
       label: `Under $${value}`,
       count: base3.filter((d) => d.price <= value).length,
@@ -324,6 +324,11 @@
   };
 
   function initHotDeals() {
+    const eyebrow = document.querySelector('#deals-view .eyebrow');
+    if (eyebrow) eyebrow.textContent = 'GOAT GAMES · 75%+ OFF · UNDER $20';
+    const foot = document.querySelector('#deals-view .footnote');
+    if (foot) foot.innerHTML = 'Only hand-picked GOAT titles are shown, like The Elder Scrolls, The Witcher 3, GTA, Red Dead Redemption 2 and Baldur\'s Gate 3. Deals must be 75% off or more and cost $20 or less. Prices are in US dollars and come from <a href="https://www.cheapshark.com" target="_blank" rel="noopener noreferrer">CheapShark</a>. Sales end at any time, so check the store page before you buy.';
+
     $('tab-deals').addEventListener('click', () => setView('deals'));
     $('alerts-btn').addEventListener('click', toggleAlerts);
     $('deal-alert-btn').addEventListener('click', toggleAlerts);

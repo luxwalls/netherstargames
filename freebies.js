@@ -33,10 +33,15 @@ function freebieType(raw) {
   return 'other';
 }
 
+const FREEBIE_BLOCK_RE = /alienware|arena reward points/i;
+
 function normalizeFreebie(raw) {
   if (!raw || !raw.title) return null;
   const url = raw.open_giveaway_url || raw.open_giveaway || raw.gamerpower_url || null;
   if (!url) return null;
+  // Skip Alienware Arena key giveaways. They need points and mostly give nothing.
+  const hay = [raw.title, raw.description, raw.instructions, url, raw.gamerpower_url].join(' ');
+  if (FREEBIE_BLOCK_RE.test(hay)) return null;
   const platforms = String(raw.platforms || '')
     .split(',')
     .map((s) => s.trim())

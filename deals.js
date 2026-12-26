@@ -4,8 +4,8 @@
 // No API key is needed. Prices are in US dollars.
 
 const DEAL_API = 'https://www.cheapshark.com/api/1.0';
-const DEAL_MAX_PRICE = 8;
-const DEAL_MIN_DISCOUNT = 90;
+const DEAL_MAX_PRICE = 20;
+const DEAL_MIN_DISCOUNT = 75;
 const DEAL_CACHE_MS = 10 * 60 * 1000;
 
 const DEAL_STORES = {
@@ -17,12 +17,12 @@ const DEAL_STORES = {
 // Hand-picked GOAT games. "ids" are CheapShark game IDs (exact match).
 // "aliases" are store listing titles that also count as this game.
 const GOAT_GAMES = [
-  { name: 'The Elder Scrolls V: Skyrim Special Edition', id: '160759', steamAppId: '489830', aliases: ['The Elder Scrolls V: Skyrim Special Edition', 'The Elder Scrolls V: Skyrim'] },
+  { name: 'The Elder Scrolls V: Skyrim Special Edition', id: '160759', steamAppId: '489830', aliases: ['The Elder Scrolls V: Skyrim Special Edition', 'The Elder Scrolls V: Skyrim', 'Skyrim', 'Skyrim Special Edition', 'Skyrim Legendary Edition', 'The Elder Scrolls V: Skyrim Legendary Edition', 'The Elder Scrolls V: Skyrim Anniversary Edition'] },
   { name: 'The Elder Scrolls IV: Oblivion Game of the Year Edition', id: '124', aliases: ['The Elder Scrolls IV: Oblivion Game of the Year Edition', 'The Elder Scrolls IV: Oblivion Game of the Year Edition Deluxe', 'Oblivion Game of the Year Edition'] },
   { name: 'The Elder Scrolls III: Morrowind Game of the Year Edition', id: '119', steamAppId: '22320', aliases: ['The Elder Scrolls III: Morrowind Game of the Year Edition', 'Morrowind Game of the Year Edition'] },
   { name: 'The Witcher 3: Wild Hunt - Complete Edition', aliases: ['The Witcher 3: Wild Hunt - Complete Edition', 'The Witcher 3: Wild Hunt', 'The Witcher 3 Wild Hunt Complete Edition', 'The Witcher 3: Wild Hunt - Game of the Year Edition'] },
   { name: 'The Witcher 2: Assassins of Kings Enhanced Edition', id: '5572', steamAppId: '20920', aliases: ['The Witcher 2: Assassins of Kings Enhanced Edition', 'The Witcher 2'] },
-  { name: 'Grand Theft Auto V Enhanced', id: '298615', steamAppId: '3240220', aliases: ['Grand Theft Auto V', 'Grand Theft Auto V Enhanced', 'Grand Theft Auto V Premium Edition', 'Grand Theft Auto V: Premium Edition & Great White Shark Card Bundle'] },
+  { name: 'Grand Theft Auto V Enhanced', id: '298615', steamAppId: '3240220', aliases: ['Grand Theft Auto V', 'Grand Theft Auto V Enhanced', 'Grand Theft Auto V Premium Edition', 'Grand Theft Auto V: Premium Edition', 'Grand Theft Auto V: Premium Edition & Great White Shark Card Bundle', 'GTA V', 'GTA 5'] },
   { name: 'Grand Theft Auto IV: The Complete Edition', aliases: ['Grand Theft Auto IV', 'Grand Theft Auto IV: The Complete Edition'] },
   { name: 'Red Dead Redemption 2', id: '206516', steamAppId: '1174180', aliases: ['Red Dead Redemption 2', 'Red Dead Redemption 2: Ultimate Edition'] },
   { name: 'Cyberpunk 2077', id: '202350', steamAppId: '1091500', aliases: ['Cyberpunk 2077', 'Cyberpunk 2077 Ultimate Edition'] },
@@ -131,30 +131,82 @@ const GOAT_GAMES = [
   { name: 'Furi', aliases: ['Furi'] },
 ];
 
+// Load goat-more.js when the page did not include it as its own script tag.
+if (typeof GOAT_MORE === 'undefined' && typeof XMLHttpRequest !== 'undefined' && typeof document !== 'undefined') {
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', new URL('./goat-more.js', document.baseURI).href, false);
+    xhr.send();
+    if ((xhr.status === 200 || xhr.status === 0) && xhr.responseText) (0, eval)(xhr.responseText);
+  } catch { /* keep the base list */ }
+}
+
+// Older GOAT list plus the many extra titles in goat-more.js.
+if (typeof GOAT_MORE !== 'undefined' && Array.isArray(GOAT_MORE)) {
+  const known = new Set(GOAT_GAMES.map((g) => nsDealNorm(g.name)));
+  for (const game of GOAT_MORE) {
+    if (game && game.name && !known.has(nsDealNorm(game.name))) {
+      known.add(nsDealNorm(game.name));
+      GOAT_GAMES.push(game);
+    }
+  }
+}
+
 function nsDealNorm(s) {
   return String(s || '')
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/['\u2019`]/g, '')
     .replace(/&/g, ' and ')
     .replace(/[™®©]/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 }
 
+// Removes common edition words from the end of a title so "Fallout 4: GOTY Edition"
+// still matches "Fallout 4".
+const DEAL_EDITION_RE = /(?:^|\s)(?:game of the year|goty|deluxe|ultimate|complete|definitive|gold|premium|enhanced|remastered|remaster|remake|special|legendary|collectors|anniversary|digital|standard|essential|essentials|elite|royal|champion|directors cut|final cut|the final cut)(?:\s+edition)?$/;
+function nsDealBase(s) {
+  let n = nsDealNorm(s);
+  for (let i = 0; i < 6; i++) {
+    const next = n.replace(DEAL_EDITION_RE, '').replace(/\s+edition$/, '').trim();
+    if (next === n) break;
+    n = next;
+  }
+  return n;
+}
+
+// DLC, soundtracks and add-ons are not full games.
+const DEAL_ADDON_RE = /\b(soundtrack|season pass|expansion pass|expansion|dlc|add-?on|upgrade|costume|outfit|skin|starter pack|booster|currency|founder'?s pack)\b/i;
+
 const GOAT_BY_ID = new Map();
+const GOAT_BY_STEAM = new Map();
 const GOAT_BY_ALIAS = new Map();
+const GOAT_BY_BASE = new Map();
 for (const game of GOAT_GAMES) {
   if (game.id) GOAT_BY_ID.set(String(game.id), game);
-  for (const alias of game.aliases || []) {
-    const key = nsDealNorm(alias);
-    if (key) GOAT_BY_ALIAS.set(key, game);
+  if (game.steamAppId) GOAT_BY_STEAM.set(String(game.steamAppId), game);
+  for (const title of [game.name, ...(game.aliases || [])]) {
+    const key = nsDealNorm(title);
+    if (!key) continue;
+    if (!GOAT_BY_ALIAS.has(key)) GOAT_BY_ALIAS.set(key, game);
+    const base = nsDealBase(title);
+    if (base && !GOAT_BY_BASE.has(base)) GOAT_BY_BASE.set(base, game);
   }
 }
 
 function matchGoat(deal) {
-  if (deal && deal.gameID && GOAT_BY_ID.has(String(deal.gameID))) return GOAT_BY_ID.get(String(deal.gameID));
-  return GOAT_BY_ALIAS.get(nsDealNorm(deal && deal.title)) || null;
+  if (!deal) return null;
+  const title = String(deal.title || '');
+  if (DEAL_ADDON_RE.test(title)) return null;
+  if (deal.gameID && GOAT_BY_ID.has(String(deal.gameID))) return GOAT_BY_ID.get(String(deal.gameID));
+  if (deal.steamAppID && GOAT_BY_STEAM.has(String(deal.steamAppID))) return GOAT_BY_STEAM.get(String(deal.steamAppID));
+  const norm = nsDealNorm(title);
+  if (GOAT_BY_ALIAS.has(norm)) return GOAT_BY_ALIAS.get(norm);
+  const base = nsDealBase(title);
+  if (base && GOAT_BY_BASE.has(base)) return GOAT_BY_BASE.get(base);
+  return null;
 }
 
 const nsDealSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -260,7 +312,7 @@ async function fetchGoatDeals(force) {
   // One card per game and store; if two listings of the same game hit the list, keep the cheaper one.
   const best = new Map();
   for (const deal of byKey.values()) {
-    const pair = `${deal.gameId || nsDealNorm(deal.title)}|${deal.storeId}`;
+    const pair = `${deal.goatName}|${deal.storeId}`;
     const prev = best.get(pair);
     if (!prev || deal.price < prev.price || (deal.price === prev.price && deal.savingsPct > prev.savingsPct)) {
       best.set(pair, deal);

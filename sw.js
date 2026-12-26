@@ -2,9 +2,9 @@
 // Caches the app shell for offline use, opens the right section from a notification,
 // and checks for new GOAT deals and freebies when the browser allows background sync.
 
-importScripts('./deals.js', './freebies.js');
+importScripts('./goat-more.js', './deals.js', './freebies.js');
 
-const NS_SHELL = 'ns-shell-v3';
+const NS_SHELL = 'ns-shell-v4';
 const NS_DATA = 'ns-data';
 const scopeUrl = (path) => new URL(path, self.registration.scope).href;
 
@@ -15,6 +15,7 @@ const SHELL_FILES = [
   './app.js',
   './prices.js',
   './freebies.js',
+  './goat-more.js',
   './deals.js',
   './pwa.js',
   './sfx.js',
