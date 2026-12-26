@@ -1,0 +1,34 @@
+{
+  "name": "NetherStar Games",
+  "short_name": "NetherStar",
+  "description": "Your Epic, Steam and GOG libraries, live prices, GOAT deals and free games. Install it on your phone and get alerts for new big deals.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": ["games", "shopping", "utilities"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Hot Deals",
+      "short_name": "Deals",
+      "description": "90%+ off GOAT games under $8",
+      "url": "./?view=deals",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Freebies",
+      "short_name": "Freebies",
+      "description": "Free games to keep right now",
+      "url": "./?view=freebies",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
