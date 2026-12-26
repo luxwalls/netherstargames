@@ -1,0 +1,32 @@
+name: sync-bot
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-bot.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch bot from the live site
+        run: |
+          set -e
+          mkdir -p bot
+          curl -fsSL "https://epic-library-viewer-9vboj0.freebuff.site/__sync/update.mjs" -o bot/update.mjs
+      - name: Commit bot
+        run: |
+          git config user.name "netherstar-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bot/update.mjs
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Bot: refresh data timestamp every 6 hours"
+            git push
+          fi
