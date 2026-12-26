@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 
 // When the page is not served by the Worker itself (GitHub Pages or a custom domain),
 // API calls go to the hosted Worker backend.
-const WORKER_ORIGIN = 'https://epic-library-viewer-9vboj0-preview.freebuff.site';
+const WORKER_ORIGIN = 'https://epic-library-viewer-9vboj0.freebuff.site';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
 const API_BASE = (location.hostname.endsWith('.freebuff.site') || LOCAL_HOSTS.has(location.hostname))
   ? ''
