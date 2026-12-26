@@ -69,13 +69,17 @@ async function readJsonIfExists(file) {
   }
 }
 
-// Writes a data file only when the content changed. updatedAt changes only with new data.
+// Writes a data file when the content changed, and at least every 6 hours so the
+// site knows the bot is still checking. This keeps the site on the fast bot data path.
+const HEARTBEAT_MS = 6 * 60 * 60 * 1000;
+
 async function saveData(name, payload) {
   const file = path.join(DATA_DIR, name);
   const prev = await readJsonIfExists(file);
   const prevBody = prev ? JSON.stringify({ ...prev, updatedAt: 0 }) : null;
   const nextBody = JSON.stringify({ ...payload, updatedAt: 0 });
-  if (prevBody === nextBody) {
+  const prevAt = Number(prev && prev.updatedAt) || 0;
+  if (prevBody === nextBody && prevAt && Date.now() - prevAt < HEARTBEAT_MS) {
     console.log(`${name}: no change`);
     return false;
   }
