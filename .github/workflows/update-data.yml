@@ -41,5 +41,6 @@ jobs:
             echo "No data changes."
           else
             git commit -m "Update live deals and freebies"
+            git pull --rebase -X theirs origin main
             git push
           fi
