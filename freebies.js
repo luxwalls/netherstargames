@@ -62,9 +62,60 @@ function normalizeFreebie(raw) {
   };
 }
 
+// ---------- Bot data (updated every 15 minutes by GitHub Actions) ----------
+
+const NS_LIVE_FREEBIES_FRESH_MS = 7 * 24 * 60 * 60 * 1000;
+
+let nsLiveFreebiesCache = { at: 0, list: null };
+
+// Reads the freebie list that the bot writes to the GitHub repo.
+async function nsFetchLiveFreebies(force) {
+  if (!force && nsLiveFreebiesCache.list && Date.now() - nsLiveFreebiesCache.at < 5 * 60 * 1000) return nsLiveFreebiesCache.list;
+  const url = `https://raw.githubusercontent.com/luxwalls/netherstargames/main/data/live-freebies.json?v=${Math.floor(Date.now() / 300000)}`;
+  const res = await fetch(url, {
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`Live data returned ${res.status}.`);
+  const data = await res.json();
+  const updatedAt = Number(data && data.updatedAt) || 0;
+  if (!updatedAt || Date.now() - updatedAt > NS_LIVE_FREEBIES_FRESH_MS) throw new Error('Live freebie data is old.');
+  const now = Date.now();
+  const list = [];
+  const seen = new Set();
+  for (const raw of Array.isArray(data.freebies) ? data.freebies : []) {
+    if (!raw || !raw.title || !raw.url) continue;
+    const id = String(raw.id);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const hay = [raw.title, raw.description, raw.url].join(' ');
+    if (FREEBIE_BLOCK_RE.test(hay)) continue;
+    const endsAt = Number(raw.endsAt) || null;
+    if (endsAt && endsAt <= now) continue;
+    list.push({
+      id: raw.id,
+      title: String(raw.title).trim(),
+      worth: Number(raw.worth) || 0,
+      image: raw.image || null,
+      description: String(raw.description || '').trim(),
+      url: String(raw.url),
+      publishedAt: Number(raw.publishedAt) || null,
+      endsAt,
+      type: raw.type || 'game',
+      platforms: Array.isArray(raw.platforms) ? raw.platforms.filter((p) => p && !NON_PC_RE.test(p)) : [],
+    });
+  }
+  nsLiveFreebiesCache = { at: Date.now(), list };
+  return list;
+}
+
 let freebieCache = { at: 0, list: [] };
 
 async function fetchFreebies(force) {
+  try {
+    return await nsFetchLiveFreebies(Boolean(force));
+  } catch { /* bot data is missing or old: use GamerPower live below */ }
   if (!force && freebieCache.list.length && Date.now() - freebieCache.at < 5 * 60 * 1000) {
     return freebieCache.list;
   }

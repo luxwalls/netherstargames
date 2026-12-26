@@ -286,10 +286,95 @@ async function nsScanStoreDeals(storeId) {
   return found;
 }
 
+// ---------- Bot data (updated every 15 minutes by GitHub Actions) ----------
+
+const NS_LIVE_DEALS_FRESH_MS = 12 * 60 * 60 * 1000;
+
+function nsLiveDataBase() {
+  return 'https://raw.githubusercontent.com/luxwalls/netherstargames/main/data/';
+}
+
+async function nsLiveJson(name) {
+  const url = `${nsLiveDataBase()}${name}?v=${Math.floor(Date.now() / 300000)}`;
+  const res = await fetch(url, {
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`Live data returned ${res.status}.`);
+  return res.json();
+}
+
+// Adds games found by the bot to the watched list.
+let nsAutoGoatPromise = null;
+
+function nsEnsureAutoGoat() {
+  if (!nsAutoGoatPromise) {
+    nsAutoGoatPromise = (async () => {
+      try {
+        const data = await nsLiveJson('auto-goat.json');
+        const list = Array.isArray(data && data.games) ? data.games : [];
+        for (const game of list) {
+          if (!game || !game.name) continue;
+          const key = nsDealNorm(game.name);
+          if (key && !GOAT_BY_ALIAS.has(key)) GOAT_BY_ALIAS.set(key, game);
+          const base = nsDealBase(game.name);
+          if (base && !GOAT_BY_BASE.has(base)) GOAT_BY_BASE.set(base, game);
+          if (game.id && !GOAT_BY_ID.has(String(game.id))) GOAT_BY_ID.set(String(game.id), game);
+          if (game.steamAppId && !GOAT_BY_STEAM.has(String(game.steamAppId))) GOAT_BY_STEAM.set(String(game.steamAppId), game);
+          GOAT_GAMES.push(game);
+        }
+      } catch { /* keep the base list */ }
+    })();
+  }
+  return nsAutoGoatPromise;
+}
+
+let nsLiveDealsCache = { at: 0, list: null };
+
+// Reads the deal list that the bot writes to the GitHub repo.
+async function nsFetchLiveDeals(force) {
+  if (!force && nsLiveDealsCache.list && Date.now() - nsLiveDealsCache.at < DEAL_CACHE_MS) return nsLiveDealsCache.list;
+  const data = await nsLiveJson('live-deals.json');
+  const updatedAt = Number(data && data.updatedAt) || 0;
+  if (!updatedAt || Date.now() - updatedAt > NS_LIVE_DEALS_FRESH_MS) throw new Error('Live deal data is old.');
+  const list = [];
+  for (const d of Array.isArray(data.deals) ? data.deals : []) {
+    if (!d || !d.storeKey) continue;
+    const price = Number(d.price);
+    const retail = Number(d.retail);
+    if (!Number.isFinite(price) || !Number.isFinite(retail) || retail <= 0 || price > DEAL_MAX_PRICE) continue;
+    const savingsPct = Math.round((retail - price) / retail * 100);
+    if (savingsPct < DEAL_MIN_DISCOUNT) continue;
+    const store = DEAL_STORES[String(d.storeId || '')] || {};
+    list.push({
+      key: String(d.key || `${d.goatName || d.title}|${d.storeKey}`),
+      gameId: d.gameId ? String(d.gameId) : null,
+      title: String(d.title || d.goatName || ''),
+      goatName: d.goatName ? String(d.goatName) : null,
+      storeId: String(d.storeId || ''),
+      store: String(d.store || store.name || ''),
+      storeKey: String(d.storeKey || store.key || ''),
+      price,
+      retail,
+      savingsPct,
+      image: d.image || null,
+      dealUrl: d.dealUrl || null,
+    });
+  }
+  list.sort((a, b) => b.savingsPct - a.savingsPct || a.price - b.price);
+  nsLiveDealsCache = { at: Date.now(), list };
+  return list;
+}
+
 let nsDealsCache = { at: 0, list: [] };
 
-// Returns every current GOAT deal with 90%+ off and a price under $8.
+// Returns every current GOAT deal at 75%+ off and a price under $20.
 async function fetchGoatDeals(force) {
+  await nsEnsureAutoGoat();
+  try {
+    return await nsFetchLiveDeals(Boolean(force));
+  } catch { /* bot data is missing or old: scan CheapShark live below */ }
   if (!force && nsDealsCache.list.length && Date.now() - nsDealsCache.at < DEAL_CACHE_MS) {
     return nsDealsCache.list;
   }

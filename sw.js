@@ -4,7 +4,7 @@
 
 importScripts('./goat-more.js', './deals.js', './freebies.js');
 
-const NS_SHELL = 'ns-shell-v4';
+const NS_SHELL = 'ns-shell-v5';
 const NS_DATA = 'ns-data';
 const scopeUrl = (path) => new URL(path, self.registration.scope).href;
 
