@@ -45,7 +45,7 @@
 
     <article class="innov-card glass">
       <span class="innov-shot">
-        <img src="./assets/hyperdrive-neon-circuit.jpg" alt="HYPERDRIVE Neon Circuit: a red sports car on a daylight race circuit" width="720" height="405" loading="lazy" decoding="async">
+        <img src="./assets/hyperdrive-neon-circuit.svg" alt="HYPERDRIVE Neon Circuit cover: a red car on a neon grid road" width="720" height="405" loading="lazy" decoding="async">
       </span>
 
       <div class="innov-body">
@@ -70,7 +70,7 @@
           <a class="btn btn-primary" id="download-hyperdrive" href="${DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer">Download for Windows (.exe)</a>
           <a class="btn btn-ghost btn-small" href="${RELEASE_URL}" target="_blank" rel="noopener noreferrer">Release page</a>
         </div>
-        <p class="innov-note">The button downloads the 112 MB .exe from the v1.0.0 release page. The file is not signed. If Windows shows a SmartScreen warning, choose "More info" and then "Run anyway".</p>
+        <p class="innov-note">The 112 MB file comes from the v1.0.0 release page on GitHub. The file is not signed. If Windows shows a SmartScreen warning, choose "More info" and then "Run anyway".</p>
       </div>
     </article>
 
