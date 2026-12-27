@@ -200,3 +200,12 @@ window.NSInstall = (() => {
 
   return { install, update, canInstall: () => Boolean(promptEvent) && !isStandalone() };
 })();
+
+// Innovations section. Kept in its own file so the store code stays small.
+(() => {
+  if (document.querySelector('script[data-ns-innovations]')) return;
+  const script = document.createElement('script');
+  script.src = './innovations.js';
+  script.dataset.nsInnovations = '';
+  document.body.appendChild(script);
+})();
