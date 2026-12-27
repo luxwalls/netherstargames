@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" width="720" height="405" role="img" aria-label="HYPERDRIVE Neon Circuit cover: a red car on a neon grid road">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0620"/>
+      <stop offset="0.55" stop-color="#1a0b3d"/>
+      <stop offset="0.62" stop-color="#ff2d78"/>
+      <stop offset="0.66" stop-color="#2a1152"/>
+      <stop offset="1" stop-color="#06030f"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#140a2e"/>
+      <stop offset="1" stop-color="#05020c"/>
+    </linearGradient>
+    <linearGradient id="car" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff4d5e"/>
+      <stop offset="1" stop-color="#8c0d1c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#35f3ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#35f3ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="720" height="405" fill="url(#sky)"/>
+
+  <g stroke="#35f3ff" stroke-opacity="0.25" stroke-width="1">
+    <path d="M0 210H720M0 240H720M0 280H720M0 330H720M0 395H720"/>
+    <path d="M360 210L360 405"/>
+  </g>
+
+  <ellipse cx="360" cy="252" rx="240" ry="60" fill="url(#glow)"/>
+
+  <polygon points="360,252 130,405 590,405" fill="url(#road)"/>
+  <g stroke="#ff2d78" stroke-width="2" fill="none" opacity="0.85">
+    <path d="M360 252 130 405M360 252 590 405"/>
+  </g>
+  <g stroke="#ffe9a8" stroke-width="2" stroke-dasharray="18 16" opacity="0.7">
+    <path d="M360 252 360 405"/>
+  </g>
+  <g fill="#1d1038" opacity="0.9">
+    <polygon points="120,252 200,252 150,300 60,300"/>
+    <polygon points="600,252 520,252 570,300 660,300"/>
+  </g>
+
+  <g>
+    <ellipse cx="360" cy="300" rx="120" ry="14" fill="#000" opacity="0.55"/>
+    <path d="M290 292c6-16 22-24 44-26l52-1c22 2 38 10 44 26l10 6H280z" fill="url(#car)"/>
+    <path d="M318 266c10-8 74-8 84 0l-8 6h-68z" fill="#2a0c1a"/>
+    <path d="M318 268c10-6 74-6 84 0" stroke="#8ef7ff" stroke-width="2" fill="none" opacity="0.75"/>
+    <rect x="282" y="286" width="22" height="10" rx="4" fill="#ff3d2e"/>
+    <rect x="416" y="286" width="22" height="10" rx="4" fill="#ffb02e"/>
+    <circle cx="312" cy="300" r="13" fill="#0a0512"/>
+    <circle cx="408" cy="300" r="13" fill="#0a0512"/>
+    <circle cx="312" cy="300" r="5" fill="#35f3ff" opacity="0.5"/>
+    <circle cx="408" cy="300" r="5" fill="#35f3ff" opacity="0.5"/>
+  </g>
+
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <text x="360" y="352" font-size="34" font-weight="700" letter-spacing="6" fill="#ffffff" opacity="0.92">HYPERDRIVE</text>
+    <text x="360" y="380" font-size="15" letter-spacing="8" fill="#35f3ff" opacity="0.9">NEON CIRCUIT</text>
+  </g>
+</svg>
